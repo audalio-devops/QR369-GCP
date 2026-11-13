@@ -77,8 +77,8 @@ class ProspectingAccountServiceTest {
             protected void executarEspera(long millis) {
                 temposDeEspera.add(millis);
                 // Não dorme durante testes unitários, mas valida que o tempo é estritamente > 0
-                assertTrue(millis >= 6 * 60 * 1000L && millis <= 20 * 60 * 1000L,
-                        "O tempo sorteado deve ser no mínimo 6 min (5 + Random(1..15)) e no máximo 20 min");
+                assertTrue(millis >= 5 * 60 * 1000L && millis <= 22 * 60 * 1000L,
+                        "O tempo sorteado deve ser no mínimo 5 min e no máximo 22 min");
             }
         };
     }
@@ -385,5 +385,44 @@ class ProspectingAccountServiceTest {
         int ajustado = service.ajustarIntervaloParaLimiteHorario(sorteado, horaAtual);
 
         assertEquals(15, ajustado, "Contato às 16:40 ainda é permitido no limite final");
+    }
+
+    @Test
+    @DisplayName("Deve respeitar limites customizados de intervalo (ex: Luiggi com min=9 e max=26)")
+    void testAguardarIntervaloComLimitesCustomizadosLuiggi() {
+        List<Long> esperasCustomizadas = new ArrayList<>();
+        ProspectingAccountService serviceLuiggi = new ProspectingAccountService(
+                dataSourceRepository,
+                processedRepository,
+                auditRepository,
+                phoneValidationService,
+                messageService,
+                zApiClient,
+                virtualAssistantClient) {
+            @Override
+            protected void executarEspera(long millis) {
+                esperasCustomizadas.add(millis);
+            }
+
+            @Override
+            protected int ajustarIntervaloParaLimiteHorario(int tSorteado) {
+                return tSorteado; // Ignora corte de horário no teste
+            }
+        };
+
+        serviceLuiggi.setIntervalMin(9);
+        serviceLuiggi.setIntervalMax(26);
+
+        for (int i = 0; i < 50; i++) {
+            boolean continuou = serviceLuiggi.aguardarIntervalo();
+            assertTrue(continuou);
+        }
+
+        assertEquals(50, esperasCustomizadas.size());
+        for (Long millis : esperasCustomizadas) {
+            long minutos = millis / (60 * 1000L);
+            assertTrue(minutos >= 9 && minutos <= 26,
+                    "Intervalo sorteado para Luiggi (" + minutos + " min) deve estar entre 9 e 26 min");
+        }
     }
 }

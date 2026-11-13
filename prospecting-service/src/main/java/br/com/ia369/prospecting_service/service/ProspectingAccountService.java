@@ -391,12 +391,13 @@ public class ProspectingAccountService {
     }
 
     protected boolean aguardarIntervalo() {
-        int baseMin = (intervalMin > 0) ? intervalMin : 5;
-        int t = baseMin + (random.nextInt(15) + 1); // Sortear T = 5 + Random(1..15) minutos
+        int min = (intervalMin > 0) ? intervalMin : 5;
+        int max = (intervalMax >= min) ? intervalMax : (min + 15);
+        int t = min + random.nextInt((max - min) + 1);
         t = ajustarIntervaloParaLimiteHorario(t);
 
         if (t <= 0) {
-            String msgEncerramento = "Horário limite (" + workingEnd + ") próximo e tempo restante até o corte (16:39) é inferior a " + baseMin + " min. Encerrando prospecção imediatamente.";
+            String msgEncerramento = "Horário limite (" + workingEnd + ") próximo e tempo restante até o corte (16:39) é inferior a " + min + " min. Encerrando prospecção imediatamente.";
             log.info(msgEncerramento);
             registrarAuditoria("Finalizado", msgEncerramento, null);
             return false;
@@ -462,5 +463,21 @@ public class ProspectingAccountService {
             Thread.currentThread().interrupt();
             log.warn("Espera interrompida: {}", ex.getMessage());
         }
+    }
+
+    public int getIntervalMin() {
+        return intervalMin;
+    }
+
+    public void setIntervalMin(int intervalMin) {
+        this.intervalMin = intervalMin;
+    }
+
+    public int getIntervalMax() {
+        return intervalMax;
+    }
+
+    public void setIntervalMax(int intervalMax) {
+        this.intervalMax = intervalMax;
     }
 }
