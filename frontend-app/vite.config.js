@@ -5,6 +5,7 @@ const VA_TARGET = process.env.VITE_VA_API_URL || 'http://localhost:8080';
 const PS_TARGET = process.env.VITE_PS_API_URL || 'http://localhost:8081';
 const VA_LUIGGI_TARGET = process.env.VITE_VA_LUIGGI_API_URL || 'http://localhost:8084';
 const PS_LUIGGI_TARGET = process.env.VITE_PS_LUIGGI_API_URL || 'http://localhost:8085';
+const PS_ANTONELLA_TARGET = process.env.VITE_PS_ANTONELLA_API_URL || 'http://localhost:8088';
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -24,6 +25,12 @@ export default defineConfig({
         target: PS_LUIGGI_TARGET,
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/prospecting-account\/luiggi/, '/prospecting-account'),
+      },
+      // Redireciona requisições de prospecção da Antonella - telefone fixo (porta 8088)
+      '/prospecting-account/antonella': {
+        target: PS_ANTONELLA_TARGET,
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/prospecting-account\/antonella/, '/prospecting-account'),
       },
       // Redireciona requisições para o virtual-assistant Fillipo (porta 8080)
       '/api': {

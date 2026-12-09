@@ -170,7 +170,7 @@ const PanelProspeccaoContadores = ({
         if (!status) return 'badge-default';
         const s = status.toLowerCase();
         if (s.includes('iniciado')) return 'badge-iniciado';
-        if (s.includes('funcionando') || s.includes('ok')) return 'badge-funcionando';
+        if (s.includes('funcionando') || s.includes('ligando') || s.includes('ok')) return 'badge-funcionando';
         if (s.includes('finalizado')) return 'badge-finalizado';
         if (s.includes('erro') || s.includes('error')) return 'badge-erro';
         return 'badge-default';
