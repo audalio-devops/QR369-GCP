@@ -34,4 +34,15 @@ public interface ProspectingAuditRepository extends JpaRepository<ProspectingAud
      */
     @org.springframework.data.jpa.repository.Query("SELECT a FROM ProspectingAudit a WHERE (a.segmento = :segmento OR (:segmento = 'CONTADORES' AND a.segmento IS NULL)) ORDER BY a.dataEvento DESC")
     List<ProspectingAudit> findBySegmentoOrderByDataEventoDesc(@org.springframework.data.repository.query.Param("segmento") String segmento, Pageable pageable);
+
+    /**
+     * Conta eventos de um segmento/status dentro de um intervalo — usado para limitar
+     * as ligações por janela (Antonella).
+     */
+    long countBySegmentoAndStatusAndDataEventoBetween(String segmento, String status, LocalDateTime inicio, LocalDateTime fim);
+
+    /**
+     * Último evento de um segmento/status — usado para respeitar o intervalo entre ligações (Antonella).
+     */
+    java.util.Optional<ProspectingAudit> findTopBySegmentoAndStatusOrderByDataEventoDesc(String segmento, String status);
 }

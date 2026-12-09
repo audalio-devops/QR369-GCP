@@ -1,6 +1,6 @@
 package br.com.ia369.prospecting_service.controller;
 
-import br.com.ia369.prospecting_service.service.ProspectingAccountService;
+import br.com.ia369.prospecting_service.service.ProspectingRunner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -26,9 +26,9 @@ public class ProspectingAccountController {
 
     private static final Logger log = LoggerFactory.getLogger(ProspectingAccountController.class);
 
-    private final ProspectingAccountService prospectingAccountService;
+    private final ProspectingRunner prospectingAccountService;
 
-    public ProspectingAccountController(ProspectingAccountService prospectingAccountService) {
+    public ProspectingAccountController(ProspectingRunner prospectingAccountService) {
         this.prospectingAccountService = prospectingAccountService;
     }
 

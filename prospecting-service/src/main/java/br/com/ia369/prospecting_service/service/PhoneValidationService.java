@@ -172,6 +172,14 @@ public class PhoneValidationService {
         return PATTERN_TELEFONE_BR.matcher(telefoneNormalizado).matches();
     }
 
+    /**
+     * Valida se um telefone normalizado (com DDI 55) é um telefone FIXO válido no Brasil
+     * (55 + DDD válido + 8 dígitos iniciando por 2, 3, 4 ou 5 = 12 dígitos).
+     */
+    public boolean isTelefoneFixoBrasil(String telefoneNormalizado) {
+        return isTelefoneValidoBrasil(telefoneNormalizado) && telefoneNormalizado.length() == 12;
+    }
+
     private boolean hasValue(String s) {
         return s != null && !s.trim().isEmpty();
     }
