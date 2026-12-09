@@ -11,7 +11,7 @@ spring:
   datasource:
     url: ${VA_DB_URL:${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/ragdb}}
     username: ${VA_DB_USERNAME:${SPRING_DATASOURCE_USERNAME:dbrag369}}
-    password: ${VA_DB_PASSWORD:${SPRING_DATASOURCE_PASSWORD:pwd-db}}
+    password: ${VA_DB_PASSWORD:${SPRING_DATASOURCE_PASSWORD}}
   jpa:
     open-in-view: false
     hibernate:
@@ -41,11 +41,11 @@ management:
       application: ${spring.application.name}
 
 telnyx:
-  api-key: ${TELNYX_API_KEY:}
-  public-key: ${TELNYX_PUBLIC_KEY:}
+  api-key: ${TELNYX_API_KEY}
+  public-key: ${TELNYX_PUBLIC_KEY}
   base-url: ${TELNYX_BASE_URL:https://api.telnyx.com/v2}
-  connection-id: ${TELNYX_CONNECTION_ID:3099557255473792623}
-  assistant-id: ${TELNYX_ASSISTANT_ID:assistant-6585b0b1-550a-4d7d-948c-eb4e3538e674}
+  connection-id: ${TELNYX_CONNECTION_ID}
+  assistant-id: ${TELNYX_ASSISTANT_ID}
   default-from: ${TELNYX_DEFAULT_FROM:+551151189636}
   public-base-url: ${PUBLIC_BASE_URL:http://localhost:8087}
   verify-webhook-signature: ${TELNYX_WEBHOOK_VERIFY_SIGNATURE:true}
@@ -54,8 +54,8 @@ telnyx:
   machine-detection: ${TELNYX_MACHINE_DETECTION:disabled}
 
 atendente:
-  api-auth-token: ${API_AUTH_TOKEN:}
-  notify-hmac-secret: ${NOTIFY_HMAC_SECRET:}
+  api-auth-token: ${API_AUTH_TOKEN}
+  notify-hmac-secret: ${NOTIFY_HMAC_SECRET}
   collection:
     max-wait-min: ${COLLECTION_MAX_WAIT_MIN:30}
     max-attempts: ${COLLECTION_MAX_ATTEMPTS:8}
@@ -75,20 +75,20 @@ atendente:
       access-key: ${S3_ACCESS_KEY:}
       secret-key: ${S3_SECRET_KEY:}
     googledrive:
-      credentials-json: ${GOOGLE_DRIVE_CREDENTIALS_JSON:}
-      shared-drive-id: ${GOOGLE_DRIVE_SHARED_DRIVE_ID:}
+      credentials-json: ${GOOGLE_DRIVE_CREDENTIALS_JSON}
+      shared-drive-id: ${GOOGLE_DRIVE_SHARED_DRIVE_ID}
 
 anthropic:
-  api-key: ${ANTHROPIC_API_KEY:}
+  api-key: ${ANTHROPIC_API_KEY}
   base-url: ${ANTHROPIC_BASE_URL:https://api.anthropic.com}
   model: ${ANTHROPIC_MODEL:claude-haiku-5-5}
   max-tokens: ${ANTHROPIC_MAX_TOKENS:512}
 
 zapi:
   base-url: ${ZAPI_BASE_URL:https://api.z-api.io}
-  instance: ${ZAPI_INSTANCE_ID:}
-  token: ${ZAPI_TOKEN:}
-  client-token: ${ZAPI_CLIENT_TOKEN:}
+  instance: ${ZAPI_INSTANCE_ID}
+  token: ${ZAPI_TOKEN}
+  client-token: ${ZAPI_CLIENT_TOKEN}
   alert-phone-number: ${ZAPI_ALERT_PHONE_NUMBER:}
 
 resilience4j:
