@@ -1,4 +1,4 @@
-services:
+﻿services:
 
   # ── Aplicações ─────────────────────────────────────────────────────────────
 
@@ -67,6 +67,50 @@ services:
       ZAPI_TOKEN: ${ZAPI_TOKEN}
       ZAPI_CLIENT_TOKEN: ${ZAPI_CLIENT_TOKEN}
       PROSPECTING_MESSAGE_COUNT: 6
+      PROSPECTING_INTERVAL_MIN: ${PROSPECTING_INTERVAL_MIN:-5}
+      PROSPECTING_INTERVAL_MAX: ${PROSPECTING_INTERVAL_MAX:-22}
+      VA_BASE_URL: http://virtual-assistant:8080
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  telnyx-voicebot:
+    image: telnyx-voicebot:latest
+    build: ./telnyx-voicebot
+    container_name: telnyx-voicebot-app
+    ports:
+      - "${TV_SERVER_PORT:-8087}:${TV_SERVER_PORT:-8087}"
+    environment:
+      SERVER_PORT: ${TV_SERVER_PORT:-8087}
+      TELNYX_API_KEY: ${TELNYX_API_KEY}
+      TELNYX_PUBLIC_KEY: ${TELNYX_PUBLIC_KEY}
+      TELNYX_CONNECTION_ID: ${TELNYX_CONNECTION_ID}
+      TELNYX_ASSISTANT_ID: ${TELNYX_ASSISTANT_ID}
+      TELNYX_DEFAULT_FROM: ${TELNYX_DEFAULT_FROM}
+      TELNYX_WEBHOOK_VERIFY_SIGNATURE: ${TELNYX_WEBHOOK_VERIFY_SIGNATURE:-true}
+      TELNYX_MACHINE_DETECTION: ${TELNYX_MACHINE_DETECTION:-disabled}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL}
+      RECORDING_STORAGE: ${RECORDING_STORAGE:-local}
+      RECORDING_LOCAL_PATH: ./calls
+      GOOGLE_DRIVE_CREDENTIALS_JSON: ${GOOGLE_DRIVE_CREDENTIALS_JSON}
+      GOOGLE_DRIVE_SHARED_DRIVE_ID: ${GOOGLE_DRIVE_SHARED_DRIVE_ID}
+      VA_DB_URL: ${VA_DB_URL}
+      VA_DB_USERNAME: ${VA_DB_USERNAME}
+      VA_DB_PASSWORD: ${VA_DB_PASSWORD}
+      API_AUTH_TOKEN: ${API_AUTH_TOKEN}
+      NOTIFY_HMAC_SECRET: ${NOTIFY_HMAC_SECRET}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-5-5}
+      ZAPI_INSTANCE_ID: ${ZAPI_INSTANCE_ID}
+      ZAPI_TOKEN: ${ZAPI_TOKEN}
+      ZAPI_CLIENT_TOKEN: ${ZAPI_CLIENT_TOKEN}
+      ZAPI_ALERT_PHONE_NUMBER: ${ZAPI_ALERT_PHONE_NUMBER}
+      CALL_TIMEOUT_SEC: ${CALL_TIMEOUT_SEC:-45}
+      CALL_TIME_LIMIT_SEC: ${CALL_TIME_LIMIT_SEC:-600}
+      COLLECTION_MAX_WAIT_MIN: ${COLLECTION_MAX_WAIT_MIN:-30}
+    volumes:
+      - telnyx_voicebot_calls:/app/calls
     depends_on:
       db:
         condition: service_healthy
@@ -130,6 +174,9 @@ services:
       PROSPECTING_MESSAGE_COUNT: 8
       PROSPECTING_MESSAGE_PATH_PATTERN: messages/luiggi/msg_luiggi_{X}.txt
       PROSPECTING_SEGMENTO: COMEX
+      PROSPECTING_INTERVAL_MIN: ${PROSPECTING_LUIGGI_INTERVAL_MIN:-9}
+      PROSPECTING_INTERVAL_MAX: ${PROSPECTING_LUIGGI_INTERVAL_MAX:-26}
+      VA_BASE_URL: http://virtual-assistant-luiggi:8084
     depends_on:
       db:
         condition: service_healthy
@@ -143,14 +190,14 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_DB: ragdb
-      POSTGRES_USER: ${VA_DB_USERNAME:-postgres}
-      POSTGRES_PASSWORD: ${VA_DB_PASSWORD:-postgres}
+      POSTGRES_USER: ${VA_DB_USERNAME}
+      POSTGRES_PASSWORD: ${VA_DB_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U ${VA_DB_USERNAME:-postgres} -d ragdb" ]
+      test: [ "CMD-SHELL", "pg_isready -U ${VA_DB_USERNAME} -d ragdb" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -197,4 +244,5 @@ volumes:
   pgdata:
   redisdata:
   ollama:
+  telnyx_voicebot_calls:
 

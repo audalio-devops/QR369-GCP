@@ -1,5 +1,6 @@
 package br.com.ia369.prospecting_service.service;
 
+import br.com.ia369.prospecting_service.client.VirtualAssistantClient;
 import br.com.ia369.prospecting_service.client.ZApiClient;
 import br.com.ia369.prospecting_service.exception.ZApiDisconnectedException;
 import br.com.ia369.prospecting_service.model.ProspectingAudit;
@@ -49,6 +50,9 @@ class ProspectingAccountServiceTest {
     @Mock
     private ZApiClient zApiClient;
 
+    @Mock
+    private VirtualAssistantClient virtualAssistantClient;
+
     @Captor
     private ArgumentCaptor<ProspectingAudit> auditCaptor;
 
@@ -67,13 +71,14 @@ class ProspectingAccountServiceTest {
                 auditRepository,
                 phoneValidationService,
                 messageService,
-                zApiClient) {
+                zApiClient,
+                virtualAssistantClient) {
             @Override
             protected void executarEspera(long millis) {
                 temposDeEspera.add(millis);
                 // Não dorme durante testes unitários, mas valida que o tempo é estritamente > 0
-                assertTrue(millis >= 6 * 60 * 1000L && millis <= 20 * 60 * 1000L,
-                        "O tempo sorteado deve ser no mínimo 6 min (5 + Random(1..15)) e no máximo 20 min");
+                assertTrue(millis >= 5 * 60 * 1000L && millis <= 22 * 60 * 1000L,
+                        "O tempo sorteado deve ser no mínimo 5 min e no máximo 22 min");
             }
         };
     }
@@ -121,6 +126,7 @@ class ProspectingAccountServiceTest {
         assertTrue(savedAudits.stream().anyMatch(a -> "Finalizado".equals(a.getStatus())));
         assertTrue(savedAudits.stream().anyMatch(a -> "Ok".equals(a.getStatus()) && "CONTADORES".equals(a.getSegmento())));
         verify(zApiClient).sendTextMessage(eq("5511999998888"), anyString());
+        verify(virtualAssistantClient).recordInitialContact(eq("5511999998888"), anyString());
 
         verify(processedRepository, atLeastOnce()).save(processedCaptor.capture());
         ProspectingProcessed savedProcessed = processedCaptor.getValue();
@@ -337,7 +343,8 @@ class ProspectingAccountServiceTest {
                 auditRepository,
                 phoneValidationService,
                 messageService,
-                zApiClient) {
+                zApiClient,
+                virtualAssistantClient) {
             @Override
             protected int ajustarIntervaloParaLimiteHorario(int tSorteado) {
                 return 0; // Simula encerramento imediato
@@ -378,5 +385,44 @@ class ProspectingAccountServiceTest {
         int ajustado = service.ajustarIntervaloParaLimiteHorario(sorteado, horaAtual);
 
         assertEquals(15, ajustado, "Contato às 16:40 ainda é permitido no limite final");
+    }
+
+    @Test
+    @DisplayName("Deve respeitar limites customizados de intervalo (ex: Luiggi com min=9 e max=26)")
+    void testAguardarIntervaloComLimitesCustomizadosLuiggi() {
+        List<Long> esperasCustomizadas = new ArrayList<>();
+        ProspectingAccountService serviceLuiggi = new ProspectingAccountService(
+                dataSourceRepository,
+                processedRepository,
+                auditRepository,
+                phoneValidationService,
+                messageService,
+                zApiClient,
+                virtualAssistantClient) {
+            @Override
+            protected void executarEspera(long millis) {
+                esperasCustomizadas.add(millis);
+            }
+
+            @Override
+            protected int ajustarIntervaloParaLimiteHorario(int tSorteado) {
+                return tSorteado; // Ignora corte de horário no teste
+            }
+        };
+
+        serviceLuiggi.setIntervalMin(9);
+        serviceLuiggi.setIntervalMax(26);
+
+        for (int i = 0; i < 50; i++) {
+            boolean continuou = serviceLuiggi.aguardarIntervalo();
+            assertTrue(continuou);
+        }
+
+        assertEquals(50, esperasCustomizadas.size());
+        for (Long millis : esperasCustomizadas) {
+            long minutos = millis / (60 * 1000L);
+            assertTrue(minutos >= 9 && minutos <= 26,
+                    "Intervalo sorteado para Luiggi (" + minutos + " min) deve estar entre 9 e 26 min");
+        }
     }
 }

@@ -1,5 +1,6 @@
 package br.com.ia369.prospecting_service.service;
 
+import br.com.ia369.prospecting_service.client.VirtualAssistantClient;
 import br.com.ia369.prospecting_service.client.ZApiClient;
 import br.com.ia369.prospecting_service.exception.ZApiDisconnectedException;
 import br.com.ia369.prospecting_service.model.ProspectingAudit;
@@ -61,6 +62,7 @@ public class ProspectingAccountService {
     private final PhoneValidationService phoneValidationService;
     private final MessageService messageService;
     private final ZApiClient zApiClient;
+    private final VirtualAssistantClient virtualAssistantClient;
 
     @Value("${prospecting.working-hours.start:08:00}")
     private String workingStart = "08:00";
@@ -85,13 +87,15 @@ public class ProspectingAccountService {
             ProspectingAuditRepository auditRepository,
             PhoneValidationService phoneValidationService,
             MessageService messageService,
-            ZApiClient zApiClient) {
+            ZApiClient zApiClient,
+            VirtualAssistantClient virtualAssistantClient) {
         this.dataSourceRepository = dataSourceRepository;
         this.processedRepository = processedRepository;
         this.auditRepository = auditRepository;
         this.phoneValidationService = phoneValidationService;
         this.messageService = messageService;
         this.zApiClient = zApiClient;
+        this.virtualAssistantClient = virtualAssistantClient;
     }
 
     /**
@@ -337,6 +341,13 @@ public class ProspectingAccountService {
             String mensagem = messageService.sortearMensagem();
             zApiClient.sendTextMessage(telefoneValido, mensagem);
 
+            // Registrar mensagem inicial no Redis através do virtual-assistant
+            try {
+                virtualAssistantClient.recordInitialContact(telefoneValido, mensagem);
+            } catch (Exception ex) {
+                log.warn("CNPJ {}: Mensagem enviada pelo WhatsApp, mas falha ao registrar no virtual-assistant: {}", cnpj, ex.getMessage());
+            }
+
             // Sucesso: atualizar registro processado
             processed.setDataContato(LocalDateTime.now(ZONE_SP));
             processed.setStatus(STATUS_CONTATO_INICIAL);
@@ -380,12 +391,13 @@ public class ProspectingAccountService {
     }
 
     protected boolean aguardarIntervalo() {
-        int baseMin = (intervalMin > 0) ? intervalMin : 5;
-        int t = baseMin + (random.nextInt(15) + 1); // Sortear T = 5 + Random(1..15) minutos
+        int min = (intervalMin > 0) ? intervalMin : 5;
+        int max = (intervalMax >= min) ? intervalMax : (min + 15);
+        int t = min + random.nextInt((max - min) + 1);
         t = ajustarIntervaloParaLimiteHorario(t);
 
         if (t <= 0) {
-            String msgEncerramento = "Horário limite (" + workingEnd + ") próximo e tempo restante até o corte (16:39) é inferior a " + baseMin + " min. Encerrando prospecção imediatamente.";
+            String msgEncerramento = "Horário limite (" + workingEnd + ") próximo e tempo restante até o corte (16:39) é inferior a " + min + " min. Encerrando prospecção imediatamente.";
             log.info(msgEncerramento);
             registrarAuditoria("Finalizado", msgEncerramento, null);
             return false;
@@ -451,5 +463,21 @@ public class ProspectingAccountService {
             Thread.currentThread().interrupt();
             log.warn("Espera interrompida: {}", ex.getMessage());
         }
+    }
+
+    public int getIntervalMin() {
+        return intervalMin;
+    }
+
+    public void setIntervalMin(int intervalMin) {
+        this.intervalMin = intervalMin;
+    }
+
+    public int getIntervalMax() {
+        return intervalMax;
+    }
+
+    public void setIntervalMax(int intervalMax) {
+        this.intervalMax = intervalMax;
     }
 }

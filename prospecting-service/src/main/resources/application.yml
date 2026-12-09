@@ -24,8 +24,8 @@ prospecting:
     start: "08:00"
     end: "16:40"
   interval:
-    min: 5
-    max: 22
+    min: ${PROSPECTING_INTERVAL_MIN:5}
+    max: ${PROSPECTING_INTERVAL_MAX:22}
   message:
     count: ${PROSPECTING_MESSAGE_COUNT:6}
     path-pattern: ${PROSPECTING_MESSAGE_PATH_PATTERN:messages/msg_contador_{X}.txt}
@@ -39,5 +39,8 @@ zapi:
   instance: ${ZAPI_INSTANCE_ID}
   token: ${ZAPI_TOKEN}
   client-token: ${ZAPI_CLIENT_TOKEN}
+
+virtual-assistant:
+  base-url: ${VA_BASE_URL:http://localhost:8080}
 
 
