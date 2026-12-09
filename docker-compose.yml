@@ -190,14 +190,14 @@
     restart: unless-stopped
     environment:
       POSTGRES_DB: ragdb
-      POSTGRES_USER: ${VA_DB_USERNAME:-postgres}
-      POSTGRES_PASSWORD: ${VA_DB_PASSWORD:-postgres}
+      POSTGRES_USER: ${VA_DB_USERNAME}
+      POSTGRES_PASSWORD: ${VA_DB_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U ${VA_DB_USERNAME:-postgres} -d ragdb" ]
+      test: [ "CMD-SHELL", "pg_isready -U ${VA_DB_USERNAME} -d ragdb" ]
       interval: 10s
       timeout: 5s
       retries: 5
