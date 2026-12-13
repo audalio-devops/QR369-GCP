@@ -125,7 +125,7 @@ web_modules/
 .next
 out
 # Exceção: pacote Java adapter/out do telnyx-voicebot é código-fonte, não build output
-!telnyx-voicebot/src/main/java/**/adapter/out/
+!telnyx-voicebot/src/*/java/**/adapter/out/
 
 # Nuxt.js build / generate output
 .nuxt

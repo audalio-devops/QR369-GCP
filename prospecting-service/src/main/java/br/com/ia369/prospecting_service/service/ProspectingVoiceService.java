@@ -66,6 +66,8 @@ public class ProspectingVoiceService implements ProspectingRunner {
     private static final Set<String> STATUS_NAO_ATENDIDA = Set.of("NO_ANSWER", "BUSY", "FAILED", "CANCELED");
     private static final Set<String> STATUS_AINDA_CHAMANDO = Set.of("QUEUED", "RINGING");
 
+    private static final Set<String> CAUSAS_DE_ATENDIDA = Set.of("answered", "normal_clearing", "time_limit");
+
     enum ResultadoLigacao { ATENDIDA, NAO_ATENDIDA, INTERROMPIDA }
 
     enum ResultadoLead { CONTINUAR, ENCERRAR }
@@ -359,8 +361,10 @@ public class ProspectingVoiceService implements ProspectingRunner {
         while (true) {
             TelnyxVoicebotClient.CallInfo info = voicebotClient.getCall(callId);
             String code = info.status() != null ? info.status().toUpperCase() : "QUEUED";
-            if (STATUS_NAO_ATENDIDA.contains(code)) {
-                registrarAuditoria("Ok", "Ligação para " + norm + " não atendida (" + code + ", callId=" + callId + ").",
+            if (!STATUS_AINDA_CHAMANDO.contains(code) && !foiAtendida(code, info.telnyxStatus())) {
+                String motivo = STATUS_NAO_ATENDIDA.contains(code) || info.telnyxStatus() == null
+                        ? code : info.telnyxStatus();
+                registrarAuditoria("Ok", "Ligação para " + norm + " não atendida (" + motivo + ", callId=" + callId + ").",
                         lead.getCnpj());
                 return ResultadoLigacao.NAO_ATENDIDA;
             }
@@ -376,6 +380,20 @@ public class ProspectingVoiceService implements ProspectingRunner {
             }
             dormir(3000);
         }
+    }
+
+    /**
+     * O voicebot fecha ligações não atendidas como COMPLETED poucos segundos após o desligamento,
+     * então o status sozinho não indica atendimento: vale o motivo de desligamento da Telnyx.
+     */
+    static boolean foiAtendida(String status, String telnyxStatus) {
+        if (STATUS_NAO_ATENDIDA.contains(status)) {
+            return false;
+        }
+        if ("IN_PROGRESS".equals(status)) {
+            return true;
+        }
+        return telnyxStatus != null && CAUSAS_DE_ATENDIDA.contains(telnyxStatus.trim().toLowerCase());
     }
 
     // -------------------------------------------------------------------------

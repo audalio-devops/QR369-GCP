@@ -23,7 +23,7 @@ final class CallPackageTextFormatter {
     static String buildTranscript(CallRecord call) {
         List<TranscriptLine> lines = call.transcript() != null ? call.transcript() : List.of();
         if (lines.isEmpty()) {
-            return "(sem transcrição disponível)\n";
+            return noTranscriptText(call.telnyxStatus()) + "\n";
         }
         return lines.stream()
                 .map(l -> String.format("[%s] %s: %s",
@@ -31,6 +31,26 @@ final class CallPackageTextFormatter {
                         l.role(),
                         l.text()))
                 .collect(Collectors.joining("\n")) + "\n";
+    }
+
+    /**
+     * Texto do arquivo de transcrição quando não houve falas: explica o motivo quando a ligação
+     * não chegou a conversar, a partir do motivo de desligamento da Telnyx.
+     */
+    static String noTranscriptText(String telnyxStatus) {
+        String cause = telnyxStatus == null ? "" : telnyxStatus.trim().toLowerCase();
+        String reason = switch (cause) {
+            case "not_found" -> "número não encontrado";
+            case "timeout", "no_answer", "no-answer" -> "ninguém atendeu";
+            case "user_busy", "busy" -> "linha ocupada";
+            case "call_rejected" -> "chamada rejeitada pelo destino ou pela operadora";
+            case "originator_cancel", "canceled", "cancelled" -> "chamada cancelada";
+            case "unspecified" -> "falha de rede ou da operadora (motivo não informado)";
+            case "failed" -> "falha ao realizar a ligação";
+            default -> null;
+        };
+        // Atendida (ou causa desconhecida) sem falas: não afirma que não houve conversa.
+        return reason != null ? "Sem conversa: " + reason : "(sem transcrição disponível)";
     }
 
     static String buildInfo(CallRecord call, Instant reference) {

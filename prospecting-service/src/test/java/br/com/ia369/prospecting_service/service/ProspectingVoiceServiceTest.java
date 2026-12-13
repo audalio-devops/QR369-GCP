@@ -142,6 +142,23 @@ class ProspectingVoiceServiceTest {
     }
 
     @Test
+    @DisplayName("COMPLETED com motivo de não atendimento não conta como atendida e leva ao telefone2")
+    void completedSemAtendimentoTentaTelefone2() {
+        when(voicebot.startCall(eq("+551133334444"), anyString(), any())).thenReturn("call-1");
+        when(voicebot.startCall(eq("+551144445555"), anyString(), any())).thenReturn("call-2");
+        when(voicebot.getCall("call-1"))
+                .thenReturn(new TelnyxVoicebotClient.CallInfo("call-1", "COMPLETED", "not_found", null, null));
+        when(voicebot.getCall("call-2"))
+                .thenReturn(new TelnyxVoicebotClient.CallInfo("call-2", "COMPLETED", "normal_clearing", null, null));
+        ProspectingDataSource l = lead("1133334444", "1144445555");
+
+        service.processarLead(l);
+
+        assertThat(l.getStatus()).isEqualTo("551144445555");
+        verify(voicebot).startCall(eq("+551144445555"), anyString(), any());
+    }
+
+    @Test
     @DisplayName("celular (não fixo) é ignorado; sem nenhum fixo => 'Nenhum telefone válido' e nenhuma consulta/ligação")
     void somenteCelular() {
         ProspectingDataSource l = lead("11999998888", null);
