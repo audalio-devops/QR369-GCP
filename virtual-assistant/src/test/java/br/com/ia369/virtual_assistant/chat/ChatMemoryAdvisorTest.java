@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
-import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
@@ -13,10 +12,6 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.chat.prompt.PromptTemplate;
-import org.springframework.ai.document.Document;
-import org.springframework.ai.vectorstore.SearchRequest;
-import org.springframework.ai.vectorstore.VectorStore;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-class QuestionAnswerAdvisorMemoryTest {
+class ChatMemoryAdvisorTest {
 
     static class SimpleChatMemory implements ChatMemory {
         private final Map<String, List<Message>> store = new ConcurrentHashMap<>();
@@ -57,26 +52,11 @@ class QuestionAnswerAdvisorMemoryTest {
                 new ChatResponse(List.of(new Generation(new AssistantMessage("Resposta 2"))))
         );
 
-        VectorStore vectorStore = mock(VectorStore.class);
-        when(vectorStore.similaritySearch(any(SearchRequest.class))).thenReturn(List.of(
-                new Document("Documento de crédito")
-        ));
-
         ChatMemory chatMemory = new SimpleChatMemory();
-
-        PromptTemplate qaPromptTemplate = PromptTemplate.builder()
-                .resource(new org.springframework.core.io.ClassPathResource("/prompts/context-prompt.st"))
-                .build();
 
         ChatClient chatClient = ChatClient.builder(chatModel)
                 .defaultSystem("System Prompt: Você é o Fillipo.")
-                .defaultAdvisors(
-                        MessageChatMemoryAdvisor.builder(chatMemory).build(),
-                        QuestionAnswerAdvisor.builder(vectorStore)
-                                .searchRequest(SearchRequest.builder().build())
-                                .promptTemplate(qaPromptTemplate)
-                                .build()
-                )
+                .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
                 .build();
 
         String convId = "test-conv-1";
@@ -107,11 +87,7 @@ class QuestionAnswerAdvisorMemoryTest {
         assertThat(instructions.get(3).getMessageType().getValue()).isEqualTo("user");
 
         String turn2UserText = instructions.get(3).getText();
-        assertThat(turn2UserText).contains("Pergunta do cliente:");
-        assertThat(turn2UserText).contains("Sim, desconto de títulos.");
-        assertThat(turn2UserText).contains("CONTEXTO_INICIO");
-        assertThat(turn2UserText).doesNotContain("Você é o Fillipo");
-        assertThat(turn2UserText).doesNotContain("REGRA ZERO");
-        assertThat(turn2UserText).doesNotContain("IDENTIDADE");
+        // sem RAG: a mensagem do cliente chega ao modelo sem nenhum contexto injetado
+        assertThat(turn2UserText).isEqualTo("Sim, desconto de títulos.");
     }
 }

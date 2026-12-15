@@ -25,14 +25,11 @@ app:
   assistant:
     id: ${ASSISTANT_ID:fillipo}
   prompt:
-    context-resource: ${APP_PROMPT_CONTEXT_RESOURCE:classpath:/prompts/context-prompt.st}
     system-resource: ${APP_PROMPT_SYSTEM_RESOURCE:classpath:/prompts/system-prompt.st}
   auth:
     username: ${LOGIN_USR}
     password: ${LOGIN_PWD}
   rag:
-    top-k: 5 # quantos chunks o QuestionAnswerAdvisor recupera
-    similarity-threshold: 0.2 # piso de similaridade do retrieval
     default-doc-resource: ${APP_RAG_DEFAULT_DOC_RESOURCE:classpath:/docs/Treinamento_Geral_Assistente.pdf}
   memory:
     max-messages: 20 # tamanho da janela do MessageWindowChatMemory

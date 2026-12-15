@@ -129,7 +129,6 @@
       VA_SERVER_PORT: ${VA_LUIGGI_SERVER_PORT:-8084}
       ASSISTANT_ID: luiggi
       PGVECTOR_TABLE_NAME: vector_store_luiggi
-      APP_PROMPT_CONTEXT_RESOURCE: classpath:/prompts/luiggi/context-prompt.st
       APP_PROMPT_SYSTEM_RESOURCE: classpath:/prompts/luiggi/system-prompt.st
       APP_RAG_DEFAULT_DOC_RESOURCE: classpath:/docs/Luiggi_TREINAMENTO_DEFINITIVO_v3.docx
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE}

@@ -23,12 +23,11 @@ import reactor.core.publisher.Flux;
 
 /**
  * Loga, em nivel DEBUG, o prompt final enviado ao modelo (bloco de IDA) e a
- * resposta gerada (bloco de VOLTA). O prompt ja contem a mensagem do usuario, o
- * contexto recuperado (RAG) e as ancoras do template (CONTEXTO_INICIO/CONTEXTO_FIM).
+ * resposta gerada (bloco de VOLTA). O prompt ja contem o prompt de sistema, o
+ * historico da conversa e a mensagem do usuario.
  *
- * Por usar order maior que o do QuestionAnswerAdvisor (0), o prompt e visto
- * DEPOIS da augmentacao, completo. No modo stream, a resposta e agregada token a
- * token e logada uma unica vez, ja completa.
+ * No modo stream, a resposta e agregada token a token e logada uma unica vez,
+ * ja completa.
  */
 public class PromptLoggingAdvisor implements BaseAdvisor {
 
