@@ -30,6 +30,14 @@ prospecting:
     count: ${PROSPECTING_MESSAGE_COUNT:6}
     path-pattern: ${PROSPECTING_MESSAGE_PATH_PATTERN:messages/msg_contador_{X}.txt}
   segmento: ${PROSPECTING_SEGMENTO:CONTADORES}
+  # Canal de contato: WHATSAPP (Fillipo/Luiggi) ou VOICE (Antonella, via telnyx-voicebot)
+  channel: ${PROSPECTING_CHANNEL:WHATSAPP}
+  voice:
+    windows: ${PROSPECTING_VOICE_WINDOWS:10:00-11:00,15:00-16:00}
+    max-calls-per-window: ${PROSPECTING_VOICE_MAX_CALLS_PER_WINDOW:6}
+    interval-minutes: ${PROSPECTING_VOICE_INTERVAL_MINUTES:10}
+    call-status-timeout-sec: ${PROSPECTING_VOICE_STATUS_TIMEOUT_SEC:180}
+    whatsapp-target-segment: ${PROSPECTING_VOICE_WHATSAPP_SEGMENT:COMEX}
 
 brasilapi:
   base-url: "https://brasilapi.com.br"
@@ -43,4 +51,7 @@ zapi:
 virtual-assistant:
   base-url: ${VA_BASE_URL:http://localhost:8080}
 
-
+# Usado apenas quando prospecting.channel=VOICE
+telnyx-voicebot:
+  base-url: ${TELNYX_VOICEBOT_URL:http://localhost:8087}
+  api-token: ${TELNYX_VOICEBOT_API_TOKEN:}

@@ -1,13 +1,12 @@
 package br.com.ia369.prospecting_service.controller;
 
-import br.com.ia369.prospecting_service.service.ProspectingAccountService;
+import br.com.ia369.prospecting_service.service.ProspectingRunner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import br.com.ia369.prospecting_service.model.ProspectingAudit;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -26,9 +25,9 @@ public class ProspectingAccountController {
 
     private static final Logger log = LoggerFactory.getLogger(ProspectingAccountController.class);
 
-    private final ProspectingAccountService prospectingAccountService;
+    private final ProspectingRunner prospectingAccountService;
 
-    public ProspectingAccountController(ProspectingAccountService prospectingAccountService) {
+    public ProspectingAccountController(ProspectingRunner prospectingAccountService) {
         this.prospectingAccountService = prospectingAccountService;
     }
 

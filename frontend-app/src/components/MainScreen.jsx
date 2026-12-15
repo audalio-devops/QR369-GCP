@@ -79,6 +79,7 @@ function MainScreen({ onLogout }) {
     const isProspeccaoParentActive =
         activePanel === 'panel-prospeccao-fillipo' ||
         activePanel === 'panel-prospeccao-luiggi' ||
+        activePanel === 'panel-prospeccao-antonella' ||
         activePanel === 'panel-prospeccao-contatos';
 
     return (
@@ -159,6 +160,15 @@ function MainScreen({ onLogout }) {
                                 onClick={handleNavClick}
                             >
                                 <span className="nav-subicon">└</span> Luiggi
+                            </div>
+                            <div
+                                className={getNavItemClass('panel-prospeccao-antonella', true)}
+                                id="nav-prospeccao-antonella"
+                                data-panel="panel-prospeccao-antonella"
+                                data-title="Prospecção - Antonella"
+                                onClick={handleNavClick}
+                            >
+                                <span className="nav-subicon">└</span> Antonella
                             </div>
                             <div
                                 className={getNavItemClass('panel-prospeccao-contatos', true)}
@@ -255,6 +265,14 @@ function MainScreen({ onLogout }) {
                     segmentName="Comércio Exterior"
                     baseEndpoint="/prospecting-account/luiggi"
                     icon="🚢"
+                />
+                <PanelProspeccaoContadores
+                    isActive={activePanel === 'panel-prospeccao-antonella'}
+                    assistantId="antonella"
+                    assistantName="Antonella"
+                    segmentName="Telefone Fixo"
+                    baseEndpoint="/prospecting-account/antonella"
+                    icon="📞"
                 />
                 <PanelProspeccao isActive={activePanel === 'panel-prospeccao-contatos'} />
                 <PanelCnpj isActive={activePanel === 'panel-cnpj'} />

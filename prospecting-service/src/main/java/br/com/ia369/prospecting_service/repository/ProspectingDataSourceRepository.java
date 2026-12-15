@@ -28,4 +28,13 @@ public interface ProspectingDataSourceRepository extends JpaRepository<Prospecti
      */
     @Deprecated
     List<ProspectingDataSource> findByStatusIsNull();
+
+    /**
+     * Leads pendentes cujo segmento contém o termo informado (ex.: TELFIXO), ou que ficaram
+     * com o status de continuação informado (ex.: "Telefone2 pendente"). Ordena por prioridade e id.
+     */
+    @org.springframework.data.jpa.repository.Query("SELECT p FROM ProspectingDataSource p WHERE UPPER(p.segmento) LIKE CONCAT('%', UPPER(:termo), '%') AND (p.status IS NULL OR p.status = :statusContinuacao) ORDER BY p.prioridade ASC, p.id ASC")
+    List<ProspectingDataSource> findPendentesPorSegmentoContendo(
+            @org.springframework.data.repository.query.Param("termo") String termo,
+            @org.springframework.data.repository.query.Param("statusContinuacao") String statusContinuacao);
 }

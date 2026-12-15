@@ -93,6 +93,11 @@ public class HandleCallStatusUseCase {
                     : current.durationSec();
 
             CallStatus nextStatus = resolveHangupStatus(command.hangupCause());
+            if (isUnansweredUnspecified(current.status(), command.hangupCause(), durationSec)) {
+                // Desligada sem causa informada, sem evento de atendimento e quase sem duração:
+                // não há gravação nem transcrição a esperar (evita ~25 min de coleta inútil).
+                nextStatus = CallStatus.NoAnswer.INSTANCE;
+            }
 
             CallRecord updated = new CallRecord(
                     current.id(), current.externalRef(), current.callSid(), current.callControlId(),
@@ -114,6 +119,17 @@ public class HandleCallStatusUseCase {
                 collectCallDataUseCase.collect(saved.id());
             }
         });
+    }
+
+    static final int UNSPECIFIED_MAX_DURATION_SEC = 15;
+
+    static boolean isUnansweredUnspecified(CallStatus currentStatus, String hangupCause, Integer durationSec) {
+        boolean neverAnswered = currentStatus instanceof CallStatus.Queued
+                || currentStatus instanceof CallStatus.Ringing;
+        boolean unspecified = hangupCause == null || hangupCause.isBlank()
+                || "unspecified".equalsIgnoreCase(hangupCause.trim());
+        boolean shortCall = durationSec == null || durationSec <= UNSPECIFIED_MAX_DURATION_SEC;
+        return neverAnswered && unspecified && shortCall;
     }
 
     private CallStatus resolveHangupStatus(String hangupCause) {

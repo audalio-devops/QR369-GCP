@@ -56,17 +56,4 @@ public class GoogleSheetsService {
                 .setApplicationName(APPLICATION_NAME)
                 .build();
     }
-
-    private static void atualizarCelula(Sheets service, String spreadsheetId, String range, String novoValor)
-            throws IOException {
-        ValueRange body = new ValueRange().setValues(List.of(List.of(novoValor)));
-
-        service.spreadsheets().values()
-                .update(spreadsheetId, range, body)
-                .setValueInputOption("USER_ENTERED") // Permite que o Google interprete o tipo de dado (texto, número,
-                                                     // etc.)
-                .execute();
-
-        System.out.println("-> Célula " + range + " atualizada com sucesso para: " + novoValor);
-    }
 }

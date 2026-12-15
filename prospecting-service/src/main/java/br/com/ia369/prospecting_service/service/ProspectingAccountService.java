@@ -12,6 +12,7 @@ import br.com.ia369.prospecting_service.repository.ProspectingProcessedRepositor
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -41,7 +42,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * f. Aguarda intervalo aleatório (5–22 min)
  */
 @Service
-public class ProspectingAccountService {
+@ConditionalOnProperty(name = "prospecting.channel", havingValue = "WHATSAPP", matchIfMissing = true)
+public class ProspectingAccountService implements ProspectingRunner {
 
     private static final Logger log = LoggerFactory.getLogger(ProspectingAccountService.class);
     private static final ZoneId ZONE_SP = ZoneId.of("America/Sao_Paulo");
@@ -101,6 +103,7 @@ public class ProspectingAccountService {
     /**
      * Verifica se uma execução já está ativa.
      */
+    @Override
     public boolean isRunning() {
         return isRunning.get();
     }
@@ -108,6 +111,7 @@ public class ProspectingAccountService {
     /**
      * Retorna a última mensagem de erro registrada na execução.
      */
+    @Override
     public String getLastError() {
         return lastError;
     }
@@ -115,6 +119,7 @@ public class ProspectingAccountService {
     /**
      * Sinaliza para a execução corrente que ela deve parar.
      */
+    @Override
     public void stop() {
         String msg = "Sinal de parada recebido. A prospecção será encerrada após o registro atual.";
         log.info(msg);
@@ -126,6 +131,7 @@ public class ProspectingAccountService {
      * Ponto de entrada: executa o loop de prospecção de forma assíncrona.
      */
     @Async
+    @Override
     public void startProspecting() {
         if (!isRunning.compareAndSet(false, true)) {
             log.warn("Prospecção já está em andamento. Ignorando nova chamada.");
@@ -205,6 +211,7 @@ public class ProspectingAccountService {
      *
      * @return mapa com running, zapiConnected e lastError
      */
+    @Override
     public Map<String, Object> verificarStatusEMonitorar() {
         boolean running = isRunning();
         boolean zApiConnected = zApiClient.isConnected();
@@ -243,6 +250,7 @@ public class ProspectingAccountService {
     /**
      * Retorna os logs de auditoria mais recentes com limite configurável.
      */
+    @Override
     public List<ProspectingAudit> getRecentAuditLogs(int limit) {
         int max = (limit <= 0) ? DEFAULT_AUDIT_LOGS_LIMIT : limit;
         return auditRepository.findBySegmentoOrderByDataEventoDesc(this.segmento, PageRequest.of(0, max));
