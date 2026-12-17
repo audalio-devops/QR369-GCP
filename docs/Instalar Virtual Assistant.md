@@ -9,7 +9,7 @@ A resposta curta e direta é: **não, não é viável (e muito provavelmente imp
 1.  **Ambiente Inadequado:** Planos de hospedagem compartilhada (como "Hospedagem de Sites") são otimizados para tecnologias como **PHP (WordPress, Joomla), HTML e MySQL**. Eles não são projetados para executar aplicações Java (como Spring Boot) que funcionam como servidores independentes.
 2.  **Falta de Acesso e Permissões:** Você não tem acesso de administrador (root) ao servidor. Isso significa que você **não pode**:
     *   Instalar a versão correta do Java (JDK) que seus projetos exigem.
-    *   Instalar e executar serviços essenciais como **PostgreSQL** (com a extensão `pgvector`) e **Redis**, que são dependências críticas do seu `virtual-assistant`.
+    *   Instalar e executar serviços essenciais como **PostgreSQL** (usado pelo `prospecting-service`) e **Redis** (memória do chat do `virtual-assistant`).
     *   Executar um processo Java de longa duração e expor a porta dele (ex: 8080) para a internet. O servidor web (Apache/Nginx) da hospedagem não saberá como se comunicar com sua aplicação.
 3.  **Docker não é Suportado:** A tecnologia de contêineres (Docker) requer acesso de administrador para ser instalada e executada, algo que não está disponível em planos de hospedagem compartilhada.
 
@@ -124,9 +124,9 @@ Agora, conecte-se ao seu servidor VPS via SSH e vamos preparar o ambiente para r
     version: '3.8'
 
     services:
-      # Serviço do Banco de Dados PostgreSQL com pgvector
+      # Serviço do Banco de Dados PostgreSQL
       postgres-db:
-        image: pgvector/pgvector:pg16 # Imagem que já inclui a extensão pgvector
+        image: pgvector/pgvector:pg16 # a extensão pgvector não é mais necessária; pode ser postgres:16
         container_name: postgres-db
         environment:
           - POSTGRES_USER=admin
@@ -171,13 +171,9 @@ Agora, conecte-se ao seu servidor VPS via SSH e vamos preparar o ambiente para r
           - "8082:8080" # Mapeia a porta 8080 do contêiner para a 8082 do VPS
         environment:
           # Configurações para conectar aos outros contêineres
-          - SPRING_AI_VECTORSTORE_PGVECTOR_DATASOURCE_URL=jdbc:postgresql://postgres-db:5432/ia369_db
-          - SPRING_AI_VECTORSTORE_PGVECTOR_DATASOURCE_USERNAME=admin
-          - SPRING_AI_VECTORSTORE_PGVECTOR_DATASOURCE_PASSWORD=secret
           - SPRING_DATA_REDIS_HOST=redis-cache
           - SPRING_DATA_REDIS_PORT=6379
         depends_on:
-          - postgres-db
           - redis-cache
         restart: unless-stopped
 

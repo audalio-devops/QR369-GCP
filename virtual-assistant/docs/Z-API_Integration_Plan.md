@@ -52,7 +52,7 @@ O fluxo de negócio principal precisa ser ajustado para orquestrar a nova sequê
 
 - **Ação: Modificar o `ChatService` (ou criar um novo orquestrador):**
   - O `WebhookController` chamará um método no serviço de chat, passando a mensagem do usuário.
-  - Este serviço executará a lógica já existente: RAG + consulta ao modelo de IA (Claude).
+  - Este serviço executará a lógica já existente: consulta ao modelo de IA (Claude) com o prompt do sistema.
   - Após receber a resposta da IA, em vez de retorná-la diretamente, o serviço chamará o `ZApiClientService.enviarMensagem()` para despachar a resposta para o WhatsApp do cliente.
 
 #### **Passo 5: Atualizar a Documentação**

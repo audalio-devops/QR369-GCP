@@ -22,9 +22,6 @@ Vou atualizar o seu guia de implantação no GCP para refletir essa prática:
 Execute estes comandos na sua máquina local. O `gcloud` fará a implantação no seu projeto na nuvem.
 
 1.  **Implantar `prospecting-service`:**
-      --set-env-vars="SPRING_AI_VECTORSTORE_PGVECTOR_DATASOURCE_URL=jdbc:postgresql://<IP_DO_CLOUD_SQL>:5432/ia369_db" \
-      --set-env-vars="SPRING_AI_VECTORSTORE_PGVECTOR_DATASOURCE_USERNAME=postgres" \
-      --set-env-vars="SPRING_AI_VECTORSTORE_PGVECTOR_DATASOURCE_PASSWORD=<SENHA_DO_CLOUD_SQL>" \
       --set-env-vars="SPRING_DATA_REDIS_HOST=<IP_DO_MEMORISTORE>" \
       --set-env-vars="SPRING_DATA_REDIS_PORT=6379"
       --set-env-vars="SPRING_DATA_REDIS_PORT=6379" \

@@ -8,14 +8,13 @@ Este documento descreve a arquitetura e o funcionamento de dois projetos Spring 
 
 ### Virtual Assistant
 
-O projeto `virtual-assistant` é um serviço de assistente virtual que parece lidar com funcionalidades de chat, ingestão de dados e possivelmente agendamento de férias.
+O projeto `virtual-assistant` é um serviço de assistente virtual que parece lidar com funcionalidades de chat e possivelmente agendamento de férias.
 
 **Estrutura do Projeto:**
 
 *   `chat`: Contém a lógica relacionada ao chat.
 *   `config`: Configurações do projeto.
 *   `ferias`: Funcionalidades relacionadas a férias.
-*   `ingestion`: Lida com a ingestão de dados.
 
 ### Prospecting Service
 

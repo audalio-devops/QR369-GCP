@@ -2,7 +2,7 @@
 
 ## Visão Geral
 
-Este é um aplicativo Spring Boot que funciona como um assistente virtual, utilizando o Spring AI para se integrar a vários modelos de IA. O projeto foi construído para ser uma base para assistentes de conversação inteligentes que podem ser aprimorados com conhecimento de documentos específicos através da técnica de Retrieval-Augmented Generation (RAG).
+Este é um aplicativo Spring Boot que funciona como um assistente virtual, utilizando o Spring AI para se integrar a vários modelos de IA. O projeto foi construído para ser uma base para assistentes de conversação inteligentes cujo conhecimento vem do arquivo de prompt (`prompts/system-prompt.st`).
 
 A interação com o assistente é feita através do WhatsApp, utilizando a Z-API como camada de comunicação.
 
@@ -23,7 +23,6 @@ A aplicação segue uma estrutura padrão de projetos Spring Boot:
   - **`VirtualAssistantApplication.java`**: Ponto de entrada da aplicação.
   - **`config`**: Classes de configuração do Spring.
   - **`chat`**: Lógica de negócio principal para processamento de chat com IA.
-  - **`ingestion`**: Pipeline de ingestão de dados para RAG.
   - **`whatsapp`**: Pacote responsável pela comunicação com a Z-API.
     - **`dto`**: Data Transfer Objects para os payloads da Z-API.
     - **`WhatsAppWebhookController`**: Endpoint que recebe as mensagens do WhatsApp via webhook.
@@ -44,7 +43,7 @@ O fluxo de interação é assíncrono e orientado a eventos, utilizando webhooks
     - O `WhatsAppWebhookController` recebe o payload da Z-API.
     - Ele extrai a mensagem e o número de telefone do usuário.
     - O `ChatService` é chamado, utilizando o número de telefone como `conversationId` para manter o contexto.
-    - O `ChatService` executa a lógica de RAG (se necessário) e chama o modelo de IA configurado para gerar uma resposta.
+    - O `ChatService` chama o modelo de IA configurado para gerar uma resposta.
 
 4.  **Envio da Resposta ao Cliente:**
     - Com a resposta gerada pela IA, o `WhatsAppWebhookController` chama o `ZApiClientService`.

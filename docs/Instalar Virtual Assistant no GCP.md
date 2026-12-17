@@ -65,7 +65,6 @@ No Console do GCP:
     *   Vá para "Cloud SQL" -> "Criar instância".
     *   Escolha PostgreSQL.
     *   Defina uma senha de administrador e anote-a.
-    *   **Importante:** Habilite a extensão `pgvector` nesta instância. Você pode fazer isso conectando-se à instância após a criação e executando o comando SQL: `CREATE EXTENSION IF NOT EXISTS vector;`.
     *   Crie um banco de dados chamado `ia369_db`.
 
 2.  **Crie uma instância do Memorystore para Redis:**
@@ -97,9 +96,6 @@ Execute estes comandos na sua máquina local. O `gcloud` fará a implantação n
       --platform=managed \
       --region=us-central1 \
       --allow-unauthenticated \
-      --set-env-vars="SPRING_AI_VECTORSTORE_PGVECTOR_DATASOURCE_URL=jdbc:postgresql://<IP_DO_CLOUD_SQL>:5432/ia369_db" \
-      --set-env-vars="SPRING_AI_VECTORSTORE_PGVECTOR_DATASOURCE_USERNAME=postgres" \
-      --set-env-vars="SPRING_AI_VECTORSTORE_PGVECTOR_DATASOURCE_PASSWORD=<SENHA_DO_CLOUD_SQL>" \
       --set-env-vars="SPRING_DATA_REDIS_HOST=<IP_DO_MEMORISTORE>" \
       --set-env-vars="SPRING_DATA_REDIS_PORT=6379" \
       --set-env-vars="SPRING_PROFILES_ACTIVE=anthropic" \

@@ -14,10 +14,8 @@ flowchart TD
     subgraph Docker ["Rede Interna Docker"]
         Nginx <-->|Porta 8080| VA[Virtual Assistant App]
         Nginx <-->|Porta 8081| PS[Prospecting Service App]
-        VA <-->|JDBC/pgvector| DB[(PostgreSQL + pgvector)]
-        PS <-->|JDBC| DB
+        PS <-->|JDBC| DB[(PostgreSQL)]
         VA <-->|Porta 6379| Redis[(Redis Stack)]
-        VA <-->|Porta 11434| Ollama[(Ollama Engine: bge-m3)]
     end
 ```
 
@@ -121,16 +119,15 @@ Com as ferramentas de execução preparadas, baixe e configure os arquivos da ap
 
 Todos os contêineres declarados no `docker-compose.yml` possuem compatibilidade oficial com a arquitetura ARM64:
 - **Base Builder & JRE** (`maven:3.9-eclipse-temurin-21-jammy` e `eclipse-temurin:21-jre-jammy`): O Docker compila o Java JAR localmente na máquina ARM64 e cria contêineres nativos.
-- **pgvector/pgvector:pg16**: Possui binários compilados nativamente em ARM64. Puxado diretamente do registro.
+- **pgvector/pgvector:pg16** (PostgreSQL): Possui binários compilados nativamente em ARM64. Puxado diretamente do registro.
 - **redis/redis-stack:latest**: Oficialmente compatível com ARM64.
-- **ollama/ollama:latest**: Possui suporte estável para CPU ARM64.
 
 1. Para compilar os microsserviços internamente na máquina física do OCI e inicializar todos os contêineres de infraestrutura, rode:
    ```bash
    docker compose up -d --build
    ```
 
-2. O contêiner do **Ollama** irá rodar em segundo plano e, após iniciar, fará o download automático do modelo de embeddings `bge-m3`. Acompanhe a evolução de inicialização e downloads nos logs gerais:
+2. Acompanhe a inicialização dos contêineres nos logs gerais:
    ```bash
    docker compose logs -f
    ```
@@ -267,22 +264,6 @@ Se você não possui um domínio e quer testar/usar as funcionalidades passando 
            proxy_set_header Connection "";
            proxy_buffering off;
            proxy_read_timeout 3600s;
-       }
-
-       # 4. Roteamento para o virtual-assistant (Ingestão de arquivos RAG)
-       location /ingest {
-           proxy_pass http://127.0.0.1:8080;
-           proxy_http_version 1.1;
-           proxy_set_header Upgrade $http_upgrade;
-           proxy_set_header Connection 'upgrade';
-           proxy_set_header Host $host;
-           proxy_cache_bypass $http_upgrade;
-           proxy_set_header X-Real-IP $remote_addr;
-           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-           proxy_set_header X-Forwarded-Proto $scheme;
-           
-           # Permite arquivos maiores de upload no RAG
-           client_max_body_size 50M;
        }
 
        # 5. Roteamento para o virtual-assistant (Webhooks integrados)
