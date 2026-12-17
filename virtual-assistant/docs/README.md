@@ -9,11 +9,9 @@ A interação com o assistente é feita através do WhatsApp, utilizando a Z-API
 ## Tecnologias Principais
 
 - **Spring Boot:** Estrutura principal do aplicativo.
-- **Spring AI:** Facilita a integração com modelos de IA (Anthropic, Ollama, etc.).
+- **Spring AI:** Facilita a integração com modelos de IA (Anthropic, Gemini).
 - **Z-API:** Camada de abstração para comunicação com o WhatsApp.
 - **Spring Data Redis:** Utilizado para gerenciar o histórico de bate-papo.
-- **PgVector + PostgreSQL:** Banco de dados vetorial para RAG.
-- **Apache Tika:** Para extração de texto de documentos.
 - **Maven:** Gerenciamento de dependências.
 - **Docker:** Para gerenciamento do ambiente de desenvolvimento.
 
@@ -73,15 +71,10 @@ set SPRING_PROFILES_ACTIVE=anthropic
 Utiliza o ngrok para tornar a URL localhost:8080 (chat do sistema) pública e visível na internet.
 > ngrok http 8080
 
-Docker executando e 3 containers rodando:
-* virtual-assistant-db        pgvector/pgvector:pg18      5432->5432/tcp
-* virtual-assistant-ollama    ollama/ollama:latest        11435->11434/tcp
+Docker executando e 1 container (Redis) de apoio:
 * virtual-assistant-redis     redis/redis-stack:latest    6379->6379/tcp
 
 Z-API com instãncias configuradas e mensalidade paga
 
 Claude API com crédito.
 
-## Adicionar chuncks(registros) à tabela de vetores
-Path: QR369-GCP/virtual-assistant/src/main/resources/docs
-cmd: $curl.exe -X POST -F "file=@Treinamento_Geral_Assistente.pdf" http://localhost:8080/ingest

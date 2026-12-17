@@ -9,7 +9,7 @@
 #   --gateway URL     URL pública (nginx ou vite) p/ testar as APIs internas
 #                     (padrão: http://localhost:3000)
 #   --services HOST   Host onde rodam os containers (actuator, Postgres, Redis,
-#                     Ollama). Padrão: localhost. Use "none" para pular.
+#                     etc.). Padrão: localhost. Use "none" para pular.
 #   --env FILE        Arquivo .env com as credenciais (padrão: ./.env)
 #   --skip-external   Não testa APIs de terceiros
 #   --skip-internal   Não testa APIs internas (gateway + services)
@@ -61,7 +61,6 @@ fi
 
 ANTHROPIC_MODEL="${ANTHROPIC_MODEL:-claude-haiku-5-5}"
 GEMINI_MODEL="${GEMINI_MODEL:-gemini-3.5-flash}"
-OLLAMA_PORT="${OLLAMA_PORT:-11435}"
 TEST_CNPJ="${TEST_CNPJ:-00000000000191}" # Banco do Brasil
 SHEETS_CREDENTIALS="$(dirname "$0")/../prospecting-service/src/main/resources/credentials/qr369tools.json"
 
@@ -220,15 +219,6 @@ check_actuator() { # nome porta
     fi
 }
 
-check_ollama() {
-    local name="Ollama embeddings (bge-m3)"
-    http GET "http://$SERVICES_HOST:$OLLAMA_PORT/api/tags"
-    if [ "$HTTP_CODE" != "200" ]; then record FAIL "$name" "HTTP $HTTP_CODE em :$OLLAMA_PORT"; return; fi
-    echo "$HTTP_BODY" | grep -q 'bge-m3' \
-        && record OK "$name" "modelo bge-m3 carregado" \
-        || record FAIL "$name" "Ollama no ar, mas bge-m3 não foi baixado"
-}
-
 check_gw_status() { # rótulo caminho
     local name="Prospecção $1 — GET status"
     http GET "$GATEWAY$2/status"
@@ -257,7 +247,7 @@ check_login() {
 }
 
 check_chat() { # rótulo caminho
-    local name="Chat $1 — POST stream (LLM + RAG + Redis)"
+    local name="Chat $1 — POST stream (LLM + Redis)"
     local old=$TIMEOUT; TIMEOUT=60
     http POST "$GATEWAY$2" -H "Content-Type: application/json" \
         -H "X-Conversation-Id: healthcheck-$(date +%s)" -d '{"message":"Responda apenas: OK"}'
@@ -287,9 +277,8 @@ fi
 if [ $SKIP_INTERNAL -eq 0 ]; then
     if [ "$SERVICES_HOST" != "none" ]; then
         section "Infraestrutura / serviços ($SERVICES_HOST)"
-        tcp_check "PostgreSQL + pgvector" "$SERVICES_HOST" 5432
+        tcp_check "PostgreSQL" "$SERVICES_HOST" 5432
         tcp_check "Redis (memória do chat)" "$SERVICES_HOST" "${VA_REDIS_PORT:-6379}"
-        check_ollama
         check_actuator "virtual-assistant (Fillipo)" "${VA_SERVER_PORT:-8080}"
         check_actuator "virtual-assistant (Luiggi)"  "${VA_LUIGGI_SERVER_PORT:-8084}"
         check_actuator "prospecting-service (Fillipo)" "${PS_SERVER_PORT:-8081}"

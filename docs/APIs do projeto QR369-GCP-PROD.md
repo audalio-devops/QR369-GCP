@@ -18,7 +18,7 @@ Navegador ──► nginx :80 ──┬─► frontend-app (React/Vite)      :30
                           └─► prospecting-service Luiggi      :8085 ─┤─► Z-API (WhatsApp)
                                                                      ├─► BrasilAPI (CNPJ)
 Z-API (webhook) ──► nginx /webhooks ──► virtual-assistant            ├─► Google Sheets
-                                                                     └─► PostgreSQL+pgvector · Redis · Ollama
+                                                                     └─► PostgreSQL · Redis
 ```
 
 As portas 8080, 8081, 8084 e 8085 não são expostas publicamente. Todo o acesso externo passa pelo nginx ([`frontend-app/nginx/qr369`](../frontend-app/nginx/qr369)).
@@ -42,9 +42,8 @@ Endpoints da Z-API usados: `GET /status`, `GET /phone-exists/{phone}`, `POST /se
 
 | Serviço | Porta | Para quê |
 |---|---|---|
-| PostgreSQL + pgvector | 5432 | Dados de prospecção, cache de CNPJ, vector store do RAG |
+| PostgreSQL | 5432 | Dados de prospecção e cache de CNPJ |
 | Redis | 6379 | Memória de conversa do chat (expira após 30 min) |
-| Ollama (`bge-m3`) | 11435 | Embeddings do RAG (usado com qualquer perfil de LLM) |
 
 ## 4. APIs internas
 
@@ -55,7 +54,6 @@ Endpoints da Z-API usados: `GET /status`, `GET /phone-exists/{phone}`, `POST /se
 | POST | `/api/auth/login` | Login do painel |
 | POST | `/chat/stream` | Chat com streaming (SSE). Header obrigatório `X-Conversation-Id` |
 | GET | `/cnpj/{cnpj}` | Proxy para o prospecting-service |
-| POST | `/ingest`, `/ingest/default` | Ingestão de documentos no RAG |
 | POST | `/webhooks/zapi`, `/webhooks/zapi/luiggi`, `/webhooks/zapi/fillipo` | Recebe mensagens do WhatsApp |
 | GET | `/actuator/health` | Health check do Spring |
 
@@ -87,7 +85,6 @@ No nginx, as rotas do Luiggi usam o sufixo `/luiggi` (ex.: `/chat/luiggi/stream`
 | BrasilAPI | `GET /api/cnpj/v1/00000000000191` | HTTP ≠ 200 ou sem `razao_social` |
 | Google Sheets | Acesso à API + presença da credencial local | API inalcançável |
 | Postgres / Redis | Conexão TCP | Porta não responde |
-| Ollama | `GET /api/tags` | Fora do ar ou sem o modelo `bge-m3` |
 | Serviços Spring | `GET /actuator/health` | Status ≠ `UP` |
 | Prospecção | `GET .../status` e `.../audit` via gateway | HTTP ≠ 200 ou `zapiConnected:false` |
 | CNPJ / Planilha | `GET /cnpj/{cnpj}`, `GET /prospecting/read-file` via gateway | HTTP ≠ 200 (500 na planilha = credencial ou acesso com problema) |
@@ -102,7 +99,7 @@ No nginx, as rotas do Luiggi usam o sufixo `/luiggi` (ex.: `/chat/luiggi/stream`
 # Produção + login e chat (consome alguns tokens do LLM)
 ./scripts/api-healthcheck.sh --gateway http://137.131.217.157 --services none --deep
 
-# Stack local (inclui Postgres, Redis, Ollama e /actuator/health)
+# Stack local (inclui Postgres, Redis e /actuator/health)
 ./scripts/api-healthcheck.sh
 ```
 
@@ -134,7 +131,7 @@ Outras opções: `--env ARQUIVO`, `--skip-external`, `--skip-internal`.
 | Login | ✅ OK |
 | Chat Fillipo / Luiggi | ✅ OK (cerca de 5s e 2s) |
 
-Não testados nesta execução: Postgres, Redis, Ollama e `/actuator/health`, porque as portas não ficam abertas na produção. Eles foram validados de forma indireta: o chat (Redis e RAG) e o CNPJ (Postgres) responderam.
+Não testados nesta execução: Postgres, Redis e `/actuator/health`, porque as portas não ficam abertas na produção. Eles foram validados de forma indireta: o chat (Redis) e o CNPJ (Postgres) responderam.
 
 ### Problema encontrado: Z-API do Fillipo desconectada
 

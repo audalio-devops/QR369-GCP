@@ -11,12 +11,9 @@ import org.springframework.test.context.TestPropertySource;
 // application.yml resolve essas credenciais sem sobrescritas neste teste.
 @TestPropertySource(properties = {
         "VA_SERVER_PORT=8080",
-        "VA_DB_URL=jdbc:postgresql://localhost:5432/ragdb",
-        "VA_DB_USERNAME=dbrag369",
         "LOGIN_USR=admin",
         "ANTHROPIC_API_KEY=test-key",
         "GEMINI_API_KEY=test-key",
-        "SPRING_AI_OLLAMA_BASE_URL=http://localhost:11434",
         "ZAPI_INSTANCE_ID=test-inst",
         "ZAPI_TOKEN=test-token",
         "ZAPI_CLIENT_TOKEN=test-client-token"

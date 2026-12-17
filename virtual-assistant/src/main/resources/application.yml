@@ -2,17 +2,7 @@ server:
   port: ${VA_SERVER_PORT:8080}
 
 spring:
-  datasource:
-    url: ${VA_DB_URL}
-    username: ${VA_DB_USERNAME}
-    password: ${VA_DB_PASSWORD}
   ai:
-    vectorstore:
-      pgvector:
-        initialize-schema: true        # cria a extensao, a tabela e o indice no primeiro start
-        index-type: HNSW               # indice de busca aproximada de vizinhos
-        distance-type: COSINE_DISTANCE # distancia que casa com embeddings de sentenca
-        table-name: ${PGVECTOR_TABLE_NAME:vector_store}
     chat:
       memory:
         redis:
@@ -29,8 +19,6 @@ app:
   auth:
     username: ${LOGIN_USR}
     password: ${LOGIN_PWD}
-  rag:
-    default-doc-resource: ${APP_RAG_DEFAULT_DOC_RESOURCE:classpath:/docs/Treinamento_Geral_Assistente.pdf}
   memory:
     max-messages: 20 # tamanho da janela do MessageWindowChatMemory
   zapi:
